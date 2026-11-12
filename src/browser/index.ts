@@ -1,6 +1,22 @@
 export { createAuth } from '../auth/createAuthBrowser.js';
 export type { AuthModule, SdkCreateParams } from '../auth/types.js';
 export type {
+  CodeModeCall,
+  CodeModeClient,
+  CodeModeDispatch,
+  CodeModeError,
+  CodeModeExecutor,
+  CodeModeFixture,
+  CodeModeObject,
+  CodeModeParams,
+  CodeModeReceipt,
+  CodeModeResult,
+  CodeModeTool,
+  CodeModeTools,
+  CodeModeValidateCall,
+  CodeModeValue,
+} from '../codeMode/codeModeTypes.js';
+export type {
   DriveCrontabClient,
   DriveCrontabCreateProjectJobParams,
   DriveCrontabCreateWorkspaceJobParams,

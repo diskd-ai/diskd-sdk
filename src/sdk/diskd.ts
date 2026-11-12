@@ -3,6 +3,7 @@ import { createAgentHubClient } from '../agentHub/agentHub.js';
 import { createApiKeyAuth } from '../auth/createApiKeyAuth.js';
 import { createAuth } from '../auth/createAuth.js';
 import { createCalendarClient } from '../calendar/calendar.js';
+import { createCodeModeClient } from '../codeMode/codeMode.js';
 import { createContactsClient } from '../contacts/contacts.js';
 import type { DriveScopedCrontabClient } from '../drive/crontabTypes.js';
 import { createDriveDatabase } from '../drive/DriveRepository.js';
@@ -44,6 +45,7 @@ export const diskd: DiskD = {
   },
 
   os: {
+    codeMode: (params) => createCodeModeClient(params),
     email: (params) => createEmailClient(params),
     drive: ({ version, auth, url }) => {
       if (version !== 'v1') {

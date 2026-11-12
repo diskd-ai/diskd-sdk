@@ -1,6 +1,7 @@
 import type { AgentHubClient } from '../agentHub/agentHubTypes.js';
 import type { ApiKeyAuthParams, AuthModule, SdkCreateParams } from '../auth/types.js';
 import type { CalendarClient } from '../calendar/calendarTypes.js';
+import type { CodeModeClient, CodeModeParams } from '../codeMode/codeModeTypes.js';
 import type { ContactsClient } from '../contacts/contactsTypes.js';
 import type { DriveCrontabScopeRef, DriveScopedCrontabClient } from '../drive/crontabTypes.js';
 import type { DriveDatabase, DriveDatabaseParams } from '../drive/DriveRepository.js';
@@ -33,6 +34,8 @@ export type DiskD = {
   };
 
   readonly os: {
+    /** Granted operation facade; isolated execution and operation validation belong to the caller. */
+    readonly codeMode: (params: CodeModeParams) => CodeModeClient;
     readonly email: (params: EmailClientParams) => EmailClient;
     readonly drive: (params: {
       readonly version: 'v1';

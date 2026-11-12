@@ -66,6 +66,23 @@ export type {
   UpdateEventParams,
   UpdateSettingsParams,
 } from './calendar/calendarTypes.js';
+// -- Code Mode --
+export type {
+  CodeModeCall,
+  CodeModeClient,
+  CodeModeDispatch,
+  CodeModeError,
+  CodeModeExecutor,
+  CodeModeFixture,
+  CodeModeObject,
+  CodeModeParams,
+  CodeModeReceipt,
+  CodeModeResult,
+  CodeModeTool,
+  CodeModeTools,
+  CodeModeValidateCall,
+  CodeModeValue,
+} from './codeMode/codeModeTypes.js';
 // -- Contacts --
 export { createContactsClient } from './contacts/contacts.js';
 export type {

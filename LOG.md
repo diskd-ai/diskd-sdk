@@ -34,6 +34,25 @@ Release order: deploy the Drive expression parser first, then publish the approv
 
 # LOG
 
+## 2026-11-02
+
+- `enabling:dev/platform-api/codeMode` (#3619, REQ-3619-086/087): add
+  `diskd.os.codeMode` with a granted operation catalog, literal search, validated
+  dispatch, fixture-only dry runs, ordered receipts and completion assertions.
+  Live and simulated calls share the host's operation validator. Checked source
+  execution delegates to an injected isolate; the SDK adds no evaluator,
+  credentials, transport fallback or dependencies. Receipts explicitly retain
+  their live/dry-run mode and observed owner results after late cancellation.
+  Motivation: let generated routine orchestration exercise approved MCP and
+  platform operations through one callable boundary while keeping deterministic
+  compile-time scenario evidence distinct from actual owner effects.
+  Verification: 11 initial controls failed before implementation; five further
+  controls reproduced malformed-fixture, concurrent-mismatch, late-abort,
+  sparse-array and mutable-failure receipt defects before their fixes. All 27
+  affected tests and SDK build/typecheck pass; adapter coverage is 96.89% lines,
+  85.81% branches and 100% functions. Scoped Biome and whitespace checks pass. Package
+  version and release state remain unchanged; no provider calls or live writes.
+
 ## 2026-10-27
 
 - `TASK enabling:dev/platform-api/inbox` (#3603): Inbox envelopes and stored
