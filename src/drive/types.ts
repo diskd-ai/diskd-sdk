@@ -53,6 +53,7 @@ import type {
   DriveUploadStartParams,
   DriveUploadStartResult,
 } from './driveTypes.js';
+import type { DriveRoutineArtifacts } from './routineArtifacts.js';
 import type { DriveSessionManager } from './sessionObject.js';
 
 export type { DrivePathEntry, DrivePathType } from './driveTypes.js';
@@ -70,6 +71,8 @@ export type DriveClient = {
   readonly updateAttributes: (
     params: DriveUpdateAttributesParams
   ) => Promise<DrivePathMutationResult>;
+
+  readonly routineArtifacts: DriveRoutineArtifacts;
 
   // Upload operations
   readonly upload: {

@@ -40,6 +40,7 @@ import type {
   DriveUploadFileResult,
   DriveUploadStartResult,
 } from './driveTypes.js';
+import { createRoutineArtifacts } from './routineArtifacts.js';
 import { jsonRpcCall } from './rpc.js';
 import { createDriveSessionClient } from './session.js';
 import { createDriveSessionManager } from './sessionObject.js';
@@ -674,6 +675,8 @@ export const createDriveClient = (params: {
   const session = createDriveSessionManager({ rpc: sessionRpc });
 
   return {
+    routineArtifacts: createRoutineArtifacts(call),
+
     // -- Init --
     init: async () => {
       await call('drive/init', {});

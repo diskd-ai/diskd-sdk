@@ -334,3 +334,7 @@ Release order: deploy the Drive expression parser first, then publish the approv
   typecheck passed. Four cached lint formatting/import findings were corrected;
   the targeted format/import check and 38 affected tests passed.
   Consumer rollout and whole-turn cost bounds remain separate acceptance gates.
+
+## 2026-12-05 - Publish or cancel a Routine artifact (#3997)
+
+Drive clients expose typed routineArtifacts.publish and cancel. Both validate the returned run identity. Publication also verifies the operation, destination and digest before reporting delivery. The SDK release suite passed 401 tests and the Bun upload regression.

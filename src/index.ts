@@ -243,6 +243,12 @@ export type {
   DriveUploadStartParams,
   DriveUploadStartResult,
 } from './drive/driveTypes.js';
+export type {
+  DriveRoutineArtifacts,
+  RoutineArtifactFence,
+  RoutineArtifactPublication,
+  RoutineArtifactReceipt,
+} from './drive/routineArtifacts.js';
 export { JsonRpcError, jsonRpcCall } from './drive/rpc.js';
 export { createDriveSessionClient } from './drive/session.js';
 export type { MessageParams } from './drive/sessionBuilder.js';
