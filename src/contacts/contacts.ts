@@ -6,14 +6,35 @@ import type {
   Contact,
   ContactsClient,
   CreateContactParams,
+  CreateCrmCompanyParams,
+  CreateCrmDealParams,
+  CreateCrmTimelineItemParams,
+  CrmCompany,
+  CrmCompanyDetail,
+  CrmDeal,
+  CrmDuplicateCandidate,
+  CrmPaginatedResponse,
+  CrmPostponePreset,
+  CrmSettings,
+  CrmTimelineItem,
   LinkContactToProjectParams,
   ListContactsParams,
+  ListCrmCompaniesParams,
+  ListCrmDealsParams,
+  ListCrmDealsResponse,
+  ListCrmTimelineParams,
+  MoveCrmDealParams,
+  QueryContactsParams,
   SearchContactsParams,
   UpdateContactParams,
+  UpdateCrmCompanyParams,
+  UpdateCrmDealParams,
+  UpdateCrmSettingsParams,
+  UpdateCrmTimelineItemParams,
 } from './contactsTypes.js';
 
 /**
- * buildQuery renders optional Contacts query params using the standard platform client pattern.
+ * buildQuery renders optional Contacts & CRM query params using the standard platform client pattern.
  */
 const buildQuery = (entries: readonly (readonly [string, string | undefined])[]): string => {
   const parts: string[] = [];
@@ -25,8 +46,14 @@ const buildQuery = (entries: readonly (readonly [string, string | undefined])[])
   return parts.length > 0 ? `?${parts.join('&')}` : '';
 };
 
+const optBool = (value: boolean | undefined): string | undefined =>
+  value !== undefined ? String(value) : undefined;
+
+const optNum = (value: number | undefined): string | undefined =>
+  value !== undefined ? String(value) : undefined;
+
 /**
- * createContactsClient builds the Contacts REST client bound to an auth module.
+ * createContactsClient builds the Contacts & CRM REST client bound to an auth module.
  */
 export const createContactsClient = (params: {
   readonly auth: AuthModule;
@@ -35,7 +62,7 @@ export const createContactsClient = (params: {
   const baseUrl = (params.url ?? resolveDiskdGatewayUrl('platform/contacts')).replace(/\/+$/, '');
 
   /**
-   * request centralizes auth headers and HTTP invocation for the Contacts client.
+   * request centralizes auth headers and HTTP invocation for the Contacts & CRM client.
    */
   const request = async <T>(
     method: HttpMethod,
@@ -63,13 +90,28 @@ export const createContactsClient = (params: {
     list: async (listParams?: ListContactsParams): Promise<readonly Contact[]> => {
       const query = buildQuery([
         ['source', listParams?.source],
-        [
-          'isArchived',
-          listParams?.isArchived !== undefined ? String(listParams.isArchived) : undefined,
-        ],
+        ['isArchived', optBool(listParams?.isArchived)],
         ['projectId', listParams?.projectId],
       ]);
       return request<readonly Contact[]>('GET', `/api/contacts${query}`);
+    },
+
+    query: async (queryParams?: QueryContactsParams): Promise<CrmPaginatedResponse<Contact>> => {
+      const query = buildQuery([
+        ['q', queryParams?.q],
+        ['status', queryParams?.status],
+        ['tag', queryParams?.tag],
+        ['lastSeen', queryParams?.lastSeen],
+        ['hasPendingTasks', optBool(queryParams?.hasPendingTasks)],
+        ['companyId', queryParams?.companyId],
+        ['projectId', queryParams?.projectId],
+        ['isArchived', optBool(queryParams?.isArchived)],
+        ['sortBy', queryParams?.sortBy],
+        ['sortDir', queryParams?.sortDir],
+        ['page', optNum(queryParams?.page)],
+        ['pageSize', optNum(queryParams?.pageSize)],
+      ]);
+      return request<CrmPaginatedResponse<Contact>>('GET', `/api/contacts/query${query}`);
     },
 
     search: async (searchParams: SearchContactsParams): Promise<readonly Contact[]> => {
@@ -128,6 +170,156 @@ export const createContactsClient = (params: {
           'DELETE',
           `/api/contacts/${encId(contactId)}/project-links/${encId(projectId)}`
         );
+      },
+    },
+
+    companies: {
+      list: async (
+        listParams?: ListCrmCompaniesParams
+      ): Promise<CrmPaginatedResponse<CrmCompany>> => {
+        const query = buildQuery([
+          ['q', listParams?.q],
+          ['tag', listParams?.tag],
+          ['sector', listParams?.sector],
+          ['isArchived', optBool(listParams?.isArchived)],
+          ['sortBy', listParams?.sortBy],
+          ['sortDir', listParams?.sortDir],
+          ['page', optNum(listParams?.page)],
+          ['pageSize', optNum(listParams?.pageSize)],
+        ]);
+        return request<CrmPaginatedResponse<CrmCompany>>('GET', `/api/crm/companies${query}`);
+      },
+
+      get: async (companyId: string): Promise<CrmCompanyDetail> => {
+        return request<CrmCompanyDetail>('GET', `/api/crm/companies/${encId(companyId)}`);
+      },
+
+      create: async (createParams: CreateCrmCompanyParams): Promise<CrmCompany> => {
+        return request<CrmCompany>('POST', '/api/crm/companies', {
+          body: createParams,
+        });
+      },
+
+      update: async (
+        companyId: string,
+        updateParams: UpdateCrmCompanyParams
+      ): Promise<CrmCompany> => {
+        return request<CrmCompany>('PATCH', `/api/crm/companies/${encId(companyId)}`, {
+          body: updateParams,
+        });
+      },
+
+      delete: async (companyId: string): Promise<void> => {
+        await request<unknown>('DELETE', `/api/crm/companies/${encId(companyId)}`);
+      },
+    },
+
+    deals: {
+      list: async (listParams?: ListCrmDealsParams): Promise<ListCrmDealsResponse> => {
+        const query = buildQuery([
+          ['q', listParams?.q],
+          ['stageId', listParams?.stageId],
+          ['companyId', listParams?.companyId],
+          ['contactId', listParams?.contactId],
+          ['isArchived', optBool(listParams?.isArchived)],
+        ]);
+        return request<ListCrmDealsResponse>('GET', `/api/crm/deals${query}`);
+      },
+
+      get: async (dealId: string): Promise<CrmDeal> => {
+        return request<CrmDeal>('GET', `/api/crm/deals/${encId(dealId)}`);
+      },
+
+      create: async (createParams: CreateCrmDealParams): Promise<CrmDeal> => {
+        return request<CrmDeal>('POST', '/api/crm/deals', {
+          body: createParams,
+        });
+      },
+
+      update: async (dealId: string, updateParams: UpdateCrmDealParams): Promise<CrmDeal> => {
+        return request<CrmDeal>('PATCH', `/api/crm/deals/${encId(dealId)}`, {
+          body: updateParams,
+        });
+      },
+
+      move: async (dealId: string, moveParams: MoveCrmDealParams): Promise<CrmDeal> => {
+        return request<CrmDeal>('POST', `/api/crm/deals/${encId(dealId)}/move`, {
+          body: moveParams,
+        });
+      },
+
+      delete: async (dealId: string): Promise<void> => {
+        await request<unknown>('DELETE', `/api/crm/deals/${encId(dealId)}`);
+      },
+    },
+
+    timeline: {
+      list: async (listParams?: ListCrmTimelineParams): Promise<readonly CrmTimelineItem[]> => {
+        const query = buildQuery([
+          ['contactId', listParams?.contactId],
+          ['companyId', listParams?.companyId],
+          ['dealId', listParams?.dealId],
+          ['kind', listParams?.kind],
+          ['pendingOnly', optBool(listParams?.pendingOnly)],
+        ]);
+        return request<readonly CrmTimelineItem[]>('GET', `/api/crm/timeline${query}`);
+      },
+
+      create: async (createParams: CreateCrmTimelineItemParams): Promise<CrmTimelineItem> => {
+        return request<CrmTimelineItem>('POST', '/api/crm/timeline', {
+          body: createParams,
+        });
+      },
+
+      update: async (
+        itemId: string,
+        updateParams: UpdateCrmTimelineItemParams
+      ): Promise<CrmTimelineItem> => {
+        return request<CrmTimelineItem>('PATCH', `/api/crm/timeline/${encId(itemId)}`, {
+          body: updateParams,
+        });
+      },
+
+      postpone: async (itemId: string, preset: CrmPostponePreset): Promise<CrmTimelineItem> => {
+        return request<CrmTimelineItem>('POST', `/api/crm/timeline/${encId(itemId)}/postpone`, {
+          body: { preset },
+        });
+      },
+
+      delete: async (itemId: string): Promise<void> => {
+        await request<unknown>('DELETE', `/api/crm/timeline/${encId(itemId)}`);
+      },
+    },
+
+    settings: {
+      get: async (): Promise<CrmSettings> => {
+        return request<CrmSettings>('GET', '/api/crm/settings');
+      },
+
+      update: async (updateParams: UpdateCrmSettingsParams): Promise<CrmSettings> => {
+        return request<CrmSettings>('PUT', '/api/crm/settings', {
+          body: updateParams,
+        });
+      },
+    },
+
+    duplicates: {
+      list: async (): Promise<readonly CrmDuplicateCandidate[]> => {
+        return request<readonly CrmDuplicateCandidate[]>('GET', '/api/crm/duplicates');
+      },
+
+      dismiss: async (contactAId: string, contactBId: string): Promise<void> => {
+        await request<unknown>('POST', '/api/crm/duplicates/dismiss', {
+          body: { contactAId, contactBId },
+        });
+      },
+
+      undismiss: async (contactAId: string, contactBId: string): Promise<void> => {
+        const query = buildQuery([
+          ['contactAId', contactAId],
+          ['contactBId', contactBId],
+        ]);
+        await request<unknown>('DELETE', `/api/crm/duplicates/dismiss${query}`);
       },
     },
   };

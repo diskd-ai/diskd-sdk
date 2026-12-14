@@ -144,3 +144,73 @@ test('contacts.projectLinks.add posts to the nested REST route', async () => {
     }
   );
 });
+
+test('contacts.companies, deals, timeline, settings, duplicates, and query call the /api/crm routes', async () => {
+  await withEnv(
+    {
+      APIS_BASE_URL: 'https://apis.example',
+      APIS_API_KEY: 'gateway-key',
+    },
+    async () => {
+      await withFetchMock(
+        () =>
+          new Response(JSON.stringify({ items: [], total: 0, page: 1, pageSize: 25 }), {
+            status: 200,
+            headers: { 'Content-Type': 'application/json' },
+          }),
+        async (calls) => {
+          const auth = createApiKeyAuth({ workspaceId: 'ws-1' });
+          const client = diskd.platform.contacts({ auth });
+
+          await client.query({ q: 'Alice', status: 'hot', tag: 'VIP', page: 2, pageSize: 50 });
+          await client.companies.list({ q: 'Atelier', tag: 'Enterprise', page: 1, pageSize: 25 });
+          await client.companies.create({ name: 'Atelier Lumiere', city: 'Paris', tags: ['VIP'] });
+          await client.deals.list({ stageId: 'qualified', companyId: 'comp-1' });
+          await client.deals.move('deal-1', { stageId: 'won', orderIndex: 0, expectedVersion: 2 });
+          await client.timeline.create({
+            kind: 'task',
+            contactId: 'contact-1',
+            title: 'Send proposal',
+            body: 'Follow up with CFO',
+          });
+          await client.timeline.postpone('item-1', 'tomorrow');
+          await client.settings.get();
+          await client.duplicates.list();
+
+          assert.equal(
+            calls[0]?.url,
+            'https://apis.example/v1/platform/contacts/api/contacts/query?q=Alice&status=hot&tag=VIP&page=2&pageSize=50'
+          );
+          assert.equal(
+            calls[1]?.url,
+            'https://apis.example/v1/platform/contacts/api/crm/companies?q=Atelier&tag=Enterprise&page=1&pageSize=25'
+          );
+          assert.equal(
+            calls[2]?.url,
+            'https://apis.example/v1/platform/contacts/api/crm/companies'
+          );
+          assert.equal(calls[2]?.init?.method, 'POST');
+          assert.equal(
+            calls[3]?.url,
+            'https://apis.example/v1/platform/contacts/api/crm/deals?stageId=qualified&companyId=comp-1'
+          );
+          assert.equal(
+            calls[4]?.url,
+            'https://apis.example/v1/platform/contacts/api/crm/deals/deal-1/move'
+          );
+          assert.equal(calls[4]?.init?.method, 'POST');
+          assert.equal(calls[5]?.url, 'https://apis.example/v1/platform/contacts/api/crm/timeline');
+          assert.equal(
+            calls[6]?.url,
+            'https://apis.example/v1/platform/contacts/api/crm/timeline/item-1/postpone'
+          );
+          assert.equal(calls[7]?.url, 'https://apis.example/v1/platform/contacts/api/crm/settings');
+          assert.equal(
+            calls[8]?.url,
+            'https://apis.example/v1/platform/contacts/api/crm/duplicates'
+          );
+        }
+      );
+    }
+  );
+});

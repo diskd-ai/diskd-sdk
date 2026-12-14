@@ -83,7 +83,7 @@ export type {
   CodeModeValidateCall,
   CodeModeValue,
 } from './codeMode/codeModeTypes.js';
-// -- Contacts --
+// -- Contacts & CRM --
 export { createContactsClient } from './contacts/contacts.js';
 export type {
   AddContactMethodParams,
@@ -91,12 +91,43 @@ export type {
   ContactMethod,
   ContactProjectLink,
   ContactSource,
+  ContactStatus,
   ContactsClient,
   CreateContactParams,
+  CreateCrmCompanyParams,
+  CreateCrmDealParams,
+  CreateCrmTimelineItemParams,
+  CrmActivityType,
+  CrmCompany,
+  CrmCompanyDetail,
+  CrmCustomFieldDef,
+  CrmCustomFieldsMap,
+  CrmCustomFieldValue,
+  CrmDeal,
+  CrmDealStage,
+  CrmDuplicateCandidate,
+  CrmLastSeenBucket,
+  CrmPaginatedResponse,
+  CrmPostponePreset,
+  CrmSettings,
+  CrmSortDirection,
+  CrmTagDefinition,
+  CrmTimelineItem,
+  CrmTimelineKind,
   LinkContactToProjectParams,
   ListContactsParams,
+  ListCrmCompaniesParams,
+  ListCrmDealsParams,
+  ListCrmDealsResponse,
+  ListCrmTimelineParams,
+  MoveCrmDealParams,
+  QueryContactsParams,
   SearchContactsParams,
   UpdateContactParams,
+  UpdateCrmCompanyParams,
+  UpdateCrmDealParams,
+  UpdateCrmSettingsParams,
+  UpdateCrmTimelineItemParams,
 } from './contacts/contactsTypes.js';
 // -- Token counting (Node-only; lazily uses the optional `tiktoken` dependency) --
 export { countTokensForString } from './context/index.js';
